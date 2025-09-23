@@ -49,7 +49,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'finance_tracker.urls'
+ROOT_URLCONF = 'finance_tracker.finance_tracker.urls'
 
 TEMPLATES = [
     {
@@ -67,7 +67,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'finance_tracker.wsgi.application'
+WSGI_APPLICATION = 'finance_tracker.finance_tracker.wsgi.application'
 
 
 # Database
