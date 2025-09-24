@@ -1,4 +1,6 @@
 from django.db import models
+from django.utils import timezone
+from enum import Enum
 
 
 class User(models.Model):
@@ -44,3 +46,37 @@ class BudgetCategory(models.Model):
     budget = models.ForeignKey(Budget, on_delete=models.CASCADE, related_name="budget_categories")
     category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name="category_budgets")
     estimate = models.FloatField()
+
+
+class TransactionType(models.TextChoices):
+    REVENUE = "Revenue", "Revenue"
+    EXPENSE = "Expense", "Expense"
+
+
+class Transaction(models.Model):
+    date = models.DateTimeField(default=timezone.now)
+    user = models.ForeignKey(
+        User,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="transactions",
+    )
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.PROTECT,
+        related_name="transactions",
+    )
+    budget = models.ForeignKey(
+        Budget,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="transactions",
+    )
+    type = models.CharField(max_length=20, choices=TransactionType.choices)
+    amount = models.FloatField()
+    description = models.CharField(max_length=255)
+
+    def __str__(self):
+        return f"{self.type} - {self.amount} on {self.date.date()}"

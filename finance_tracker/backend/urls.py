@@ -15,7 +15,7 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.urls import path
-from .views import UserViewSet, CategoryViewSet, BudgetViewSet
+from .views import UserViewSet, CategoryViewSet, BudgetViewSet, TransactionViewSet
 
 # User routes
 user_list = UserViewSet.as_view({
@@ -48,6 +48,18 @@ budget_detail = BudgetViewSet.as_view({
     "delete": "destroy",
 })
 
+# Transaction routes
+transaction_list = TransactionViewSet.as_view({
+    "get": "list",
+    "post": "create",
+})
+transaction_detail = TransactionViewSet.as_view({
+    "get": "retrieve",
+    "put": "update",
+    "patch": "partial_update",
+    "delete": "destroy",
+})
+
 urlpatterns = [
     # Users
     path("api/users", user_list, name="user-list-create"),
@@ -59,4 +71,9 @@ urlpatterns = [
     # Budget
     path("api/budgets", budget_list, name="budget-list-create"),
     path("api/budgets/<int:pk>", budget_detail, name="budget-detail"),
+
+    # Transaction
+    # Budget
+    path("api/transactions", transaction_list, name="transaction-list-create"),
+    path("api/transactions/<int:pk>", transaction_detail, name="transaction-detail"),
 ]

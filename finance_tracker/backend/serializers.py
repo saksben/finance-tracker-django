@@ -1,5 +1,55 @@
 from rest_framework import serializers
-from .models import User, Category, Budget, BudgetCategory, BudgetUser
+from .models import User, Category, Budget, BudgetCategory, BudgetUser, Transaction, TransactionType
+
+
+class CreateTransactionSerializer(serializers.ModelSerializer):
+    userId = serializers.PrimaryKeyRelatedField(
+        source="user", queryset=User.objects.all(), allow_null=True, required=False
+    )
+    categoryId = serializers.PrimaryKeyRelatedField(
+        source="category", queryset=Category.objects.all()
+    )
+    budgetId = serializers.PrimaryKeyRelatedField(
+        source="budget", queryset=Budget.objects.all(), allow_null=True, required=False
+    )
+    type = serializers.ChoiceField(choices=TransactionType.choices)
+
+    class Meta:
+        model = Transaction
+        fields = [
+            "id",
+            "date",
+            "userId",
+            "categoryId",
+            "budgetId",
+            "type",
+            "amount",
+            "description",
+        ]
+        extra_kwargs = {"id": {"read_only": True}}
+
+
+class UpdateTransactionSerializer(CreateTransactionSerializer):
+    pass
+
+
+class TransactionSerializer(serializers.ModelSerializer):
+    userId = serializers.PrimaryKeyRelatedField(source="user", read_only=True)
+    categoryId = serializers.PrimaryKeyRelatedField(source="category", read_only=True)
+    budgetId = serializers.PrimaryKeyRelatedField(source="budget", read_only=True)
+
+    class Meta:
+        model = Transaction
+        fields = [
+            "id",
+            "date",
+            "userId",
+            "categoryId",
+            "budgetId",
+            "type",
+            "amount",
+            "description",
+        ]
 
 
 class CreateUserSerializer(serializers.ModelSerializer):
@@ -23,10 +73,11 @@ class UpdateUserSerializer(serializers.ModelSerializer):
 class UserSerializer(serializers.ModelSerializer):
     id = serializers.IntegerField(read_only=True)
     name = serializers.CharField()
+    transactions = TransactionSerializer(many=True, read_only=True)
 
     class Meta:
         model = User
-        fields = ["id", "name"]
+        fields = ["id", "name", "transactions"]
 
 
 class CreateCategorySerializer(serializers.ModelSerializer):
@@ -41,10 +92,11 @@ class CreateCategorySerializer(serializers.ModelSerializer):
 class CategorySerializer(serializers.ModelSerializer):
     id = serializers.IntegerField(read_only=True)
     name = serializers.CharField()
+    transactions = TransactionSerializer(many=True, read_only=True)
 
     class Meta:
         model = Category
-        fields = ["id", "name"]
+        fields = ["id", "name", "transactions"]
 
 
 class BudgetUserInputSerializer(serializers.Serializer):
@@ -125,16 +177,18 @@ class BudgetUserSerializer(serializers.ModelSerializer):
 
 
 class BudgetCategorySerializer(serializers.ModelSerializer):
-    category = CategorySerializer()
+    categoryId = serializers.PrimaryKeyRelatedField(source="category", read_only=True)
+    estimate = serializers.FloatField()
 
     class Meta:
         model = BudgetCategory
-        fields = ["id", "category", "estimate"]
+        fields = ["id", "categoryId", "estimate"]
 
 
 class BudgetSerializer(serializers.ModelSerializer):
     users = BudgetUserSerializer(source="budget_users", many=True, read_only=True)
     categories = BudgetCategorySerializer(source="budget_categories", many=True, read_only=True)
+    transactions = TransactionSerializer(many=True, read_only=True)
     estimatedRevenue = serializers.FloatField(source="estimated_revenue")
     alertOverbudget = serializers.BooleanField(source="alert_overbudget")
     alertOverAmount = serializers.BooleanField(source="alert_over_amount")
@@ -149,6 +203,7 @@ class BudgetSerializer(serializers.ModelSerializer):
             "estimatedRevenue",
             "users",
             "categories",
+            "transactions",
             "alertOverbudget",
             "alertOverAmount",
             "alertAmount",
