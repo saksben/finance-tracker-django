@@ -64,16 +64,22 @@ urlpatterns = [
     # Users
     path("api/users", user_list, name="user-list-create"),
     path("api/users/<int:pk>", user_detail, name="user-detail"),
+    path("api/users/", user_list), # Ending slash because the browser is causing problems
+    path("api/users/<int:pk>/", user_detail),
 
     # Categories
     path("api/categories", category_list, name="category-list-create"),
+    path("api/categories/", category_list),
 
     # Budget
     path("api/budgets", budget_list, name="budget-list-create"),
     path("api/budgets/<int:pk>", budget_detail, name="budget-detail"),
+    path("api/budgets/", budget_list),
+    path("api/budgets/<int:pk>/", budget_detail),
 
     # Transaction
-    # Budget
     path("api/transactions", transaction_list, name="transaction-list-create"),
     path("api/transactions/<int:pk>", transaction_detail, name="transaction-detail"),
+    path("api/transactions/", transaction_list),
+    path("api/transactions/<int:pk>/", transaction_detail),
 ]
