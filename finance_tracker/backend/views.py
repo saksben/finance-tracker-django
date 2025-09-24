@@ -1,11 +1,14 @@
 from rest_framework import viewsets, mixins
-from .models import User, Category
+from .models import User, Category, Budget
 from .serializers import (
     UserSerializer, 
     CreateUserSerializer, 
     UpdateUserSerializer,
     CategorySerializer,
     CreateCategorySerializer,
+    BudgetSerializer,
+    CreateBudgetSerializer,
+    UpdateBudgetSerializer
     )
 
 
@@ -29,3 +32,14 @@ class CategoryViewSet(mixins.ListModelMixin,
         if self.action == "create":
             return CreateCategorySerializer
         return CategorySerializer
+    
+
+class BudgetViewSet(viewsets.ModelViewSet):
+    queryset = Budget.objects.all()
+
+    def get_serializer_class(self):
+        if self.action == "create":
+            return CreateBudgetSerializer
+        elif self.action in ["update", "partial_update"]:
+            return UpdateBudgetSerializer
+        return BudgetSerializer
