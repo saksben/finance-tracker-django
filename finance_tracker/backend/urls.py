@@ -14,9 +14,31 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-from django.contrib import admin
 from django.urls import path
+from .views import UserViewSet, CategoryViewSet
+
+user_list = UserViewSet.as_view({
+    "get": "list",
+    "post": "create",
+})
+
+user_detail = UserViewSet.as_view({
+    "get": "retrieve",
+    "put": "update",
+    "patch": "partial_update",
+    "delete": "destroy",
+})
+
+category_list = CategoryViewSet.as_view({
+    "get": "list",
+    "post": "create",
+})
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    # Users
+    path("api/users", user_list, name="user-list-create"),
+    path("api/users/<int:pk>", user_detail, name="user-detail"),
+
+    # Categories
+    path("api/categories", category_list, name="category-list-create"),
 ]
